@@ -1,0 +1,17 @@
+{
+  "servers": {
+    "datamate": {
+      "type": "stdio",
+      "command": "C:\\Users\\gemlopez\\AppData\\Local\\Programs\\Microsoft VS Code\\Code.exe",
+      "args": [
+        "c:\\Users\\gemlopez\\.vscode\\extensions\\altimateai.vscode-altimate-mcp-server-0.8.12-win32-x64\\dist\\datamate-cli.js",
+        "start-stdio"
+      ],
+      "env": {
+        "ALTIMATE_EXTENSION_RPC": "\\\\.\\pipe\\altimate-mcp-5272",
+        "ELECTRON_RUN_AS_NODE": "1"
+      },
+      "updatedAt": "2026-08-20T15:17:52.547Z"
+    }
+  }
+}

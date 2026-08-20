@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sin Conexión - Rescate Venezuela</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #1a1a2e;
+            color: #f5f5f5;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+        .container { max-width: 400px; }
+        .icon { font-size: 64px; margin-bottom: 20px; }
+        h1 { font-size: 24px; margin-bottom: 12px; color: #e94560; }
+        p { font-size: 14px; line-height: 1.6; color: rgba(255,255,255,0.7); margin-bottom: 24px; }
+        .btn {
+            display: inline-block;
+            padding: 12px 32px;
+            background: #e94560;
+            color: #fff;
+            text-decoration: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .features {
+            margin-top: 32px;
+            text-align: left;
+        }
+        .features li {
+            list-style: none;
+            padding: 8px 0;
+            font-size: 13px;
+            color: rgba(255,255,255,0.6);
+        }
+        .features li::before { content: "✅ "; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="icon">📡</div>
+        <h1>Sin Conexión</h1>
+        <p>
+            No tienes conexión a internet en este momento.<br>
+            No te preocupes, la app sigue funcionando offline.
+        </p>
+        <a href="/" class="btn">Reintentar</a>
+        <ul class="features">
+            <li>Los reportes se guardan localmente</li>
+            <li>Se sincronizarán automáticamente al recuperar conexión</li>
+            <li>El mapa de calor se muestra con datos cacheados</li>
+            <li>Puedes seguir usando la app con normalidad</li>
+        </ul>
+    </div>
+</body>
+</html>

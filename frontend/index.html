@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rescate Venezuela - Sistema de Gestión</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🇻🇪</text></svg>">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #1557b0;
+            --danger: #e74c3c;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --text: #1c1e21;
+            --text-secondary: #65676b;
+            --border: #dadde1;
+            --sidebar: #1c1e21;
+            --sidebar-text: #e4e6eb;
+            --radius: 12px;
+            --shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        /* ===== LOGIN PAGE ===== */
+        #loginPage {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #1a73e8 0%, #0d47a1 100%);
+            padding: 20px;
+        }
+        .login-container {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .login-container h1 {
+            font-size: 24px;
+            text-align: center;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+        .login-container .subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        .login-container .logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        .google-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            width: 100%;
+            padding: 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: all 0.2s;
+            margin-bottom: 16px;
+        }
+        .google-btn:hover { background: #f8f9fa; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .google-btn img { width: 20px; height: 20px; }
+        .divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 20px 0;
+            color: var(--text-secondary);
+            font-size: 13px;
+        }
+        .divider::before, .divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: var(--text);
+        }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            background: white;
+        }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(26,115,232,0.15);
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-danger { background: var(--danger); color: white; }
+        .btn-danger:hover { background: #c0392b; }
+        .btn-success { background: var(--success); color: white; }
+        .btn-success:hover { background: #219a52; }
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+        .btn-outline:hover { background: #f0f2f5; }
+        .btn-sm { padding: 8px 16px; font-size: 13px; }
+        .btn-block { width: 100%; }
+        .login-footer {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        .login-footer a { color: var(--primary); cursor: pointer; text-decoration: none; }
+        .login-footer a:hover { text-decoration: underline; }
+        .error-msg {
+            background: #fdecea;
+            color: var(--danger);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            display: none;
+        }
+        /* ===== APP LAYOUT ===== */
+        #appPage { display: none; }
+        .app-layout {
+            display: flex;
+            min-height: 100vh;
+        }
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 260px;
+            background: var(--sidebar);
+            color: var(--sidebar-text);
+            padding: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            bottom: 0;
+            overflow-y: auto;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+        .sidebar-header {
+            padding: 20px;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-header h2 { font-size: 18px; }
+        .sidebar-header .user-info {
+            font-size: 12px;
+            color: #b0b3b8;
+            margin-top: 4px;
+        }
+        .sidebar-header .role-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-top: 4px;
+        }
+        .role-admin { background: #e74c3c; color: white; }
+        .role-editor { background: #f39c12; color: white; }
+        .role-coordinator { background: #8e44ad; color: white; }
+        .role-rescuer { background: #2ecc71; color: white; }
+        .role-volunteer { background: #3498db; color: white; }
+        .role-reporter { background: #95a5a6; color: white; }
+        .role-viewer { background: #7f8c8d; color: white; }
+        .nav-list { list-style: none; padding: 8px 0; }
+        .nav-list li a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px 20px;
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .nav-list li a:hover { background: rgba(255,255,255,0.08); }
+        .nav-list li a.active {
+            background: rgba(26,115,232,0.2);
+            border-left: 3px solid var(--primary);
+            color: white;
+        }
+        .nav-list li a i { width: 20px; text-align: center; font-size: 16px; }
+        .nav-section {
+            padding: 16px 20px 8px;
+            font-size: 11px;
+            text-transform: uppercase;
+            color: #b0b3b8;
+            letter-spacing: 1px;
+        }
+        .sidebar-footer {
+            padding: 16px 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+        .sidebar-footer a {
+            color: var(--sidebar-text);
+            text-decoration: none;
+            font-size: 13px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .sidebar-footer a:hover { color: var(--danger); }
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            margin-left: 260px;
+            flex: 1;
+            padding: 24px;
+            min-height: 100vh;
+            transition: margin-right 0.3s;
+        }
+        .main-content.chat-open {
+            margin-right: 380px;
+        }
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+        .page-header h1 { font-size: 24px; }
+        .page-header .actions { display: flex; gap: 8px; }
+        /* ===== CARDS ===== */
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .card h2 { font-size: 18px; margin-bottom: 16px; }
+        .card h3 { font-size: 15px; margin-bottom: 12px; color: var(--text-secondary); }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+        .stat-card {
+            background: var(--card);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            text-align: center;
+        }
+        .stat-card .number { font-size: 32px; font-weight: 700; color: var(--primary); }
+        .stat-card .label { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+        /* ===== TABLES ===== */
+        .table-container { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+            font-size: 14px;
+        }
+        th {
+            background: #f7f8fa;
+            font-weight: 600;
+            color: var(--text-secondary);
+            font-size: 13px;
+            text-transform: uppercase;
+        }
+        tr:hover { background: #f7f8fa; }
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .badge-admin { background: #fdecea; color: var(--danger); }
+        .badge-editor { background: #fef3e2; color: var(--warning); }
+        .badge-coordinator { background: #f0e6f6; color: #8e44ad; }
+        .badge-rescuer { background: #e8f8f0; color: var(--success); }
+        .badge-volunteer { background: #e8f0fe; color: var(--primary); }
+        .badge-reporter { background: #f0f0f0; color: #666; }
+        .badge-viewer { background: #f0f0f0; color: #666; }
+        .badge-active { background: #e8f8f0; color: var(--success); }
+        .badge-inactive { background: #fdecea; color: var(--danger); }
+        /* ===== MODAL ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal {
+            background: white;
+            border-radius: 16px;
+            padding: 32px;
+            width: 100%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal h2 { margin-bottom: 20px; }
+        .modal .form-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+        /* ===== TOAST ===== */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 2000;
+        }
+        .toast {
+            padding: 14px 20px;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            margin-bottom: 8px;
+            animation: slideIn 0.3s;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .toast-success { background: var(--success); }
+        .toast-error { background: var(--danger); }
+        .toast-info { background: var(--primary); }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        /* ===== SEARCH ===== */
+        .search-bar {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .search-bar input {
+            flex: 1;
+            padding: 10px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        .search-bar input:focus { outline: none; border-color: var(--primary); }
+        /* ===== RESPONSIVE ===== */
+        .mobile-toggle { display: none; }
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+            }
+            .sidebar.open { transform: translateX(0); }
+            .main-content { margin-left: 0; padding: 16px; }
+            .main-content.chat-open { margin-right: 0; }
+            .mobile-toggle {
+                display: block;
+                position: fixed;
+                top: 12px;
+                left: 12px;
+                z-index: 200;
+                background: var(--sidebar);
+                color: white;
+                border: none;
+                padding: 10px 14px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 18px;
+            }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .page-header { flex-direction: column; gap: 12px; align-items: flex-start; }
+            .ai-chat-panel {
+                width: 100% !important;
+                right: -100% !important;
+            }
+            .ai-chat-panel.open {
+                right: 0 !important;
+            }
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .empty-state i { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: var(--text-secondary);
+        }
+        .loading i { font-size: 24px; animation: spin 1s linear infinite; }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .inline-actions { display: flex; gap: 4px; }
+        .inline-actions button {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .btn-edit { background: #e8f0fe; color: var(--primary); }
+        .btn-delete { background: #fdecea; color: var(--danger); }
+        .btn-view { background: #e8f8f0; color: var(--success); }
+        .tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 20px;
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 4px;
+            box-shadow: var(--shadow);
+        }
+        .tab-bar button {
+            flex: 1;
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+        .tab-bar button.active {
+            background: var(--primary);
+            color: white;
+        }
+        .tab-bar button:hover:not(.active) { background: #f0f2f5; }
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 16px;
+        }
+        .pagination button {
+            padding: 8px 16px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .pagination button:hover { background: #f0f2f5; }
+        .pagination button:disabled { opacity: 0.5; cursor: default; }
+
+        /* ===== AI CHAT BUBBLE (inside app) ===== */
+        /* ===== MARKDOWN RENDERED STYLES ===== */
+        .ai-bubble strong { font-weight: 700; }
+        .ai-bubble em { font-style: italic; }
+        .ai-bubble ul, .ai-bubble ol { margin: 8px 0; padding-left: 24px; }
+        .ai-bubble li { margin: 4px 0; }
+        .ai-bubble h1, .ai-bubble h2, .ai-bubble h3, .ai-bubble h4 {
+            margin: 12px 0 6px;
+            font-weight: 700;
+        }
+        .ai-bubble h1 { font-size: 18px; }
+        .ai-bubble h2 { font-size: 16px; }
+        .ai-bubble h3 { font-size: 15px; }
+        .ai-bubble p { margin: 6px 0; }
+        .ai-bubble code {
+            background: #e8e8e8;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 13px;
+        }
+        .ai-bubble pre {
+            background: #1c1e21;
+            color: #e4e6eb;
+            padding: 12px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 8px 0;
+        }
+        .ai-bubble pre code {
+            background: transparent;
+            color: inherit;
+            padding: 0;
+        }
+        .ai-bubble a { color: var(--primary); text-decoration: underline; }
+        .ai-bubble hr { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+        .ai-bubble blockquote {
+            border-left: 3px solid var(--primary);
+            padding-left: 12px;
+            margin: 8px 0;
+            color: var(--text-secondary);
+        }
+
+        /* ===== HEATMAP ===== */
+        #heatmapContainer {
+            width: 100%;
+            height: 400px;
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+        #heatmapContainer .leaflet-container {
+            border-radius: var(--radius);
+        }
+        .heatmap-legend {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-top: 12px;
+            font-size: 13px;
+            color: var(--text-secondary);
+            flex-wrap: wrap;
+        }
+        .heatmap-legend .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .heatmap-legend .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+
+        .ai-chat-bubble {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 4px 16px rgba(26,115,232,0.4);
+            z-index: 999;
+            transition: all 0.3s;
+            animation: pulse-glow 2s infinite;
+        }
+        .ai-chat-bubble:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 24px rgba(26,115,232,0.6);
+        }
+        @keyframes pulse-glow {
+            0% { box-shadow: 0 4px 16px rgba(26,115,232,0.4); }
+            50% { box-shadow: 0 4px 24px rgba(26,115,232,0.7); }
+            100% { box-shadow: 0 4px 16px rgba(26,115,232,0.4); }
+        }
+
+        /* ===== AI CHAT PANEL (right side drawer) ===== */
+        .ai-chat-panel {
+            position: fixed;
+            top: 0;
+            right: -380px;
+            width: 380px;
+            height: 100vh;
+            background: white;
+            box-shadow: -4px 0 20px rgba(0,0,0,0.15);
+            z-index: 1001;
+            display: flex;
+            flex-direction: column;
+            transition: right 0.3s ease;
+        }
+        .ai-chat-panel.open {
+            right: 0;
+        }
+        .ai-chat-panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border);
+            background: #f7f8fa;
+            flex-shrink: 0;
+        }
+        .ai-chat-panel-header h2 {
+            font-size: 16px;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .ai-chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .ai-message, .user-message {
+            display: flex;
+            gap: 10px;
+            max-width: 85%;
+        }
+        .user-message {
+            align-self: flex-end;
+            flex-direction: row-reverse;
+        }
+        .ai-avatar, .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+        .ai-avatar {
+            background: #e8f0fe;
+            color: var(--primary);
+        }
+        .user-avatar {
+            background: var(--primary);
+            color: white;
+        }
+        .ai-bubble, .user-bubble {
+            padding: 10px 14px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .ai-bubble {
+            background: #f0f2f5;
+            color: var(--text);
+            border-bottom-left-radius: 4px;
+        }
+        .user-bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+        .ai-chat-input {
+            display: flex;
+            gap: 8px;
+            padding: 12px 20px;
+            border-top: 1px solid var(--border);
+            background: white;
+            flex-shrink: 0;
+        }
+        .ai-chat-input input {
+            flex: 1;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+        }
+        .ai-chat-input input:focus {
+            border-color: var(--primary);
+        }
+        .ai-chat-input .btn {
+            padding: 10px 16px;
+        }
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+        .typing-indicator span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #999;
+            animation: typing 1.4s infinite;
+        }
+        .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; transform: translateY(0); }
+            30% { opacity: 1; transform: translateY(-4px); }
+        }
+    </style>
+</head>
+<body>
+    <!-- ===== LOGIN PAGE ===== -->
+    <div id="loginPage">
+        <div class="login-container">
+            <div class="logo">🇻🇪</div>
+            <h1>Rescate Venezuela</h1>
+            <p class="subtitle">Sistema de Gestión de Emergencia</p>
+            <div id="loginError" class="error-msg"></div>
+
+            <!-- Google Sign-In Button -->
+            <button class="google-btn" id="googleLoginBtn" onclick="handleGoogleLogin()">
+                <svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                Iniciar sesión con Google
+            </button>
+
+            <div class="divider">o con email</div>
+
+            <form id="loginForm" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label>Usuario o Email</label>
+                    <input type="text" id="loginUsername" placeholder="usuario@ejemplo.com" required>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary btn-block">Iniciar Sesión</button>
+            </form>
+
+            <div class="login-footer">
+                ¿No tienes cuenta? <a onclick="showRegister()">Regístrate aquí</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== REGISTER MODAL ===== -->
+    <div class="modal-overlay" id="registerModal">
+        <div class="modal">
+            <h2>Crear Cuenta</h2>
+            <form id="registerForm" onsubmit="handleRegister(event)">
+                <div class="form-group">
+                    <label>Nombre Completo</label>
+                    <input type="text" id="regName" required>
+                </div>
+                <div class="form-group">
+                    <label>Nombre de Usuario</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono</label>
+                    <input type="text" id="regPhone">
+                </div>
+                <div class="form-group">
+                    <label>Contraseña</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('registerModal')">Cancelar</button>
+                    <button type="submit" class="btn btn-primary">Crear Cuenta</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== APP ===== -->
+    <div id="appPage">
+        <button class="mobile-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+        <div class="app-layout">
+            <!-- SIDEBAR -->
+            <nav class="sidebar" id="sidebar">
+                <div class="sidebar-header">
+                    <h2>🇻🇪 Rescate VE</h2>
+                    <div class="user-info" id="sidebarUser">Cargando...</div>
+                    <div id="sidebarRole"></div>
+                </div>
+                <ul class="nav-list">
+                    <li><a class="active" onclick="navigate('dashboard')" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                    <li class="nav-section">Registros</li>
+                    <li><a onclick="navigate('damage')" data-page="damage"><i class="fas fa-building"></i> Daños</a></li>
+                    <li><a onclick="navigate('missing')" data-page="missing"><i class="fas fa-users"></i> Desaparecidos</a></li>
+                    <li><a onclick="navigate('supplies')" data-page="supplies"><i class="fas fa-boxes"></i> Insumos</a></li>
+                    <li><a onclick="navigate('volunteers')" data-page="volunteers"><i class="fas fa-hands-helping"></i> Voluntarios</a></li>
+                    <li><a onclick="navigate('shelters')" data-page="shelters"><i class="fas fa-home"></i> Refugios</a></li>
+                    <li><a onclick="navigate('patients')" data-page="patients"><i class="fas fa-hospital"></i> Pacientes</a></li>
+                    <li><a onclick="navigate('pets')" data-page="pets"><i class="fas fa-paw"></i> Mascotas</a></li>
+                    <li><a onclick="navigate('logistics')" data-page="logistics"><i class="fas fa-truck"></i> Logística</a></li>
+                    <li><a onclick="navigate('medical')" data-page="medical"><i class="fas fa-medkit"></i> Apoyo Médico</a></li>
+                    <li class="nav-section" id="adminSection" style="display:none;">Administración</li>
+                    <li id="adminUsersLink" style="display:none;"><a onclick="navigate('admin-users')" data-page="admin-users"><i class="fas fa-user-shield"></i> Usuarios</a></li>
+                    <li id="adminMyReportsLink"><a onclick="navigate('my-reports')" data-page="my-reports"><i class="fas fa-file-alt"></i> Mis Registros</a></li>
+                </ul>
+                <div class="sidebar-footer">
+                    <a onclick="logout()"><i class="fas fa-sign-out-alt"></i> Cerrar Sesión</a>
+                </div>
+            </nav>
+
+            <!-- MAIN CONTENT -->
+            <main class="main-content" id="mainContent">
+                <!-- Content loaded dynamically -->
+            </main>
+
+            <!-- ===== AI CHAT BUBBLE (inside app, after login) ===== -->
+            <div id="aiChatBubble" class="ai-chat-bubble" onclick="toggleAIChat()">
+                <i class="fas fa-robot"></i>
+            </div>
+
+            <!-- ===== AI CHAT PANEL (right side drawer) ===== -->
+            <div class="ai-chat-panel" id="aiChatPanel">
+                <div class="ai-chat-panel-header">
+                    <h2><i class="fas fa-robot" style="color:var(--primary);"></i> Asistente IA</h2>
+                    <button class="btn btn-outline btn-sm" onclick="toggleAIChat()"><i class="fas fa-times"></i></button>
+                </div>
+                <div class="ai-chat-messages" id="aiChatMessages">
+                    <div class="ai-message">
+                        <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="ai-bubble">
+                            ¡Hola! Soy el asistente de Rescate Venezuela. Puedo ayudarte a:
+                            <ul style="margin:8px 0 0 16px;font-size:13px;">
+                                <li>Analizar reportes de daño</li>
+                                <li>Buscar personas desaparecidas</li>
+                                <li>Coordinar insumos y voluntarios</li>
+                                <li>Responder preguntas sobre la emergencia</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                <div class="ai-chat-input">
+                    <input type="text" id="aiChatInput" placeholder="Escribe tu mensaje..." onkeydown="if(event.key==='Enter') sendAIChat()">
+                    <button class="btn btn-primary btn-sm" onclick="sendAIChat()"><i class="fas fa-paper-plane"></i></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST CONTAINER ===== -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ===== GOOGLE IDENTITY SERVICES ===== -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <!-- ===== LEAFLET JS (Mapa) ===== -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // ==================== STATE ====================
+        const API_BASE = 'http://localhost:8000/api';
+        const state = {
+            token: localStorage.getItem('token'),
+            user: JSON.parse(localStorage.getItem('user') || 'null'),
+            currentPage: 'dashboard',
+        };
+
+        // ==================== API CLIENT ====================
+        async function api(path, options = {}) {
+            const headers = { 'Content-Type': 'application/json' };
+            if (state.token) {
+                headers['Authorization'] = `Bearer ${state.token}`;
+            }
+            const res = await fetch(`${API_BASE}${path}`, {
+                ...options,
+                headers: { ...headers, ...options.headers },
+            });
+            if (res.status === 204) return null;
+            if (res.status === 401) {
+                logout();
+                throw new Error('Sesión expirada');
+            }
+            const data = await res.json();
+            if (!res.ok) throw new Error(data.detail || 'Error del servidor');
+            return data;
+        }
+
+        // ==================== TOAST ====================
+        function showToast(msg, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = msg;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 4000);
+        }
+
+        // ==================== AUTH ====================
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            document.getElementById('loginError').style.display = 'none';
+
+            api('/auth/login', {
+                method: 'POST',
+                body: JSON.stringify({ username, password }),
+            })
+            .then(data => {
+                state.token = data.access_token;
+                state.user = { id: data.user_id, role: data.role, full_name: data.full_name };
+                localStorage.setItem('token', data.access_token);
+                localStorage.setItem('user', JSON.stringify(state.user));
+                enterApp();
+            })
+            .catch(e => {
+                document.getElementById('loginError').textContent = e.message;
+                document.getElementById('loginError').style.display = 'block';
+            });
+        }
+
+        function handleRegister(e) {
+            e.preventDefault();
+            const data = {
+                username: document.getElementById('regUsername').value,
+                full_name: document.getElementById('regName').value,
+                email: document.getElementById('regEmail').value || undefined,
+                phone: document.getElementById('regPhone').value || undefined,
+                password: document.getElementById('regPassword').value,
+            };
+            api('/auth/register', { method: 'POST', body: JSON.stringify(data) })
+            .then(res => {
+                state.token = res.access_token;
+                state.user = { id: res.user_id, role: res.role, full_name: res.full_name };
+                localStorage.setItem('token', res.access_token);
+                localStorage.setItem('user', JSON.stringify(state.user));
+                closeModal('registerModal');
+                enterApp();
+            })
+            .catch(e => showToast(e.message, 'error'));
+        }
+
+        function handleGoogleLogin() {
+            if (typeof google !== 'undefined' && google.accounts) {
+                google.accounts.id.initialize({
+                    client_id: 'YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com',
+                    callback: handleGoogleCredential,
+                });
+                google.accounts.id.prompt();
+            } else {
+                showToast('Cargando Google Sign-In...', 'info');
+                setTimeout(handleGoogleLogin, 1000);
+            }
+        }
+
+        function handleGoogleCredential(response) {
+            const payload = JSON.parse(atob(response.credential.split('.')[1]));
+            api('/auth/google', {
+                method: 'POST',
+                body: JSON.stringify({
+                    google_id: payload.sub,
+                    email: payload.email,
+                    full_name: payload.name,
+                    avatar_url: payload.picture,
+                }),
+            })
+            .then(data => {
+                state.token = data.access_token;
+                state.user = { id: data.user_id, role: data.role, full_name: data.full_name };
+                localStorage.setItem('token', data.access_token);
+                localStorage.setItem('user', JSON.stringify(state.user));
+                enterApp();
+            })
+            .catch(e => showToast('Error: ' + e.message, 'error'));
+        }
+
+        function showRegister() {
+            document.getElementById('registerModal').classList.add('active');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
+
+        function logout() {
+            state.token = null;
+            state.user = null;
+            localStorage.removeItem('token');
+            localStorage.removeItem('user');
+            document.getElementById('appPage').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+        }
+
+        function enterApp() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appPage').style.display = 'block';
+            updateSidebar();
+            navigate('dashboard');
+        }
+
+        function updateSidebar() {
+            const user = state.user;
+            if (!user) return;
+            document.getElementById('sidebarUser').textContent = user.full_name || 'Usuario';
+            const roleBadge = document.getElementById('sidebarRole');
+            roleBadge.innerHTML = `<span class="role-badge role-${user.role}">${user.role}</span>`;
+
+            const isAdmin = user.role === 'admin';
+            document.getElementById('adminSection').style.display = isAdmin ? 'block' : 'none';
+            document.getElementById('adminUsersLink').style.display = isAdmin ? 'block' : 'none';
+        }
+
+        // ==================== NAVIGATION ====================
+        function navigate(page) {
+            state.currentPage = page;
+            document.querySelectorAll('.nav-list a').forEach(a => a.classList.remove('active'));
+            const activeLink = document.querySelector(`.nav-list a[data-page="${page}"]`);
+            if (activeLink) activeLink.classList.add('active');
+
+            document.getElementById('sidebar').classList.remove('open');
+
+            const main = document.getElementById('mainContent');
+            switch (page) {
+                case 'dashboard': renderDashboard(main); break;
+                case 'damage': renderDamageReports(main); break;
+                case 'missing': renderMissingPersons(main); break;
+                case 'supplies': renderSupplies(main); break;
+                case 'volunteers': renderVolunteers(main); break;
+                case 'shelters': renderShelters(main); break;
+                case 'patients': renderPatients(main); break;
+                case 'pets': renderPets(main); break;
+                case 'logistics': renderLogistics(main); break;
+                case 'medical': renderMedical(main); break;
+                case 'admin-users': renderAdminUsers(main); break;
+                case 'my-reports': renderMyReports(main); break;
+                default: renderDashboard(main);
+            }
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('open');
+        }
+
+        // ==================== DASHBOARD ====================
+        function renderDashboard(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Dashboard</h1>
+                    <div class="actions">
+                        <button class="btn btn-outline btn-sm" onclick="navigate('my-reports')">
+                            <i class="fas fa-file-alt"></i> Mis Registros
+                        </button>
+                    </div>
+                </div>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card"><div class="loading"><i class="fas fa-spinner"></i></div></div>
+                </div>
+                <div class="card">
+                    <h2>Bienvenido, ${state.user?.full_name || 'Usuario'}</h2>
+                    <p style="color:var(--text-secondary);line-height:1.6;">
+                        Este es el sistema de gestión de emergencias <strong>Rescate Venezuela</strong>.
+                        ${state.user?.role === 'admin' ? 'Tienes acceso completo de administración.' :
+                          state.user?.role === 'editor' ? 'Puedes editar todos los registros.' :
+                          'Puedes registrar información y editar solo tus propios registros.'}
+                    </p>
+                    <div style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap;">
+                        <button class="btn btn-primary btn-sm" onclick="navigate('damage')">
+                            <i class="fas fa-plus"></i> Reportar Daño
+                        </button>
+                        <button class="btn btn-success btn-sm" onclick="navigate('supplies')">
+                            <i class="fas fa-plus"></i> Registrar Insumo
+                        </button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('missing')">
+                            <i class="fas fa-search"></i> Buscar Personas
+                        </button>
+                    </div>
+                </div>
+                <div class="card">
+                    <h2><i class="fas fa-map-marked-alt" style="color:var(--primary);"></i> Mapa de Alertas</h2>
+                    <div id="heatmapContainer"><div class="loading"><i class="fas fa-spinner"></i> Cargando mapa...</div></div>
+                    <div class="heatmap-legend">
+                        <span class="legend-item"><span class="legend-color" style="background:#e74c3c;"></span> Colapsado/Severo</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#f39c12;"></span> Moderado</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#3498db;"></span> Menor</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#27ae60;"></span> Refugios</span>
+                        <span class="legend-item"><span class="legend-color" style="background:#8e44ad;"></span> Apoyo Médico</span>
+                    </div>
+                </div>
+            `;
+            loadDashboardStats();
+            loadHeatmap();
+        }
+
+        async function loadDashboardStats() {
+            try {
+                const [damage, missing, supplies, volunteers, shelters] = await Promise.all([
+                    api('/damage-reports/?limit=1').catch(() => []),
+                    api('/missing-persons/?limit=1').catch(() => []),
+                    api('/supplies/?limit=1').catch(() => []),
+                    api('/volunteers/?limit=1').catch(() => []),
+                    api('/shelters/?limit=1').catch(() => []),
+                ]);
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card"><div class="number">${damage.length}</div><div class="label">Reportes de Daño</div></div>
+                    <div class="stat-card"><div class="number">${missing.length}</div><div class="label">Personas</div></div>
+                    <div class="stat-card"><div class="number">${supplies.length}</div><div class="label">Insumos</div></div>
+                    <div class="stat-card"><div class="number">${volunteers.length}</div><div class="label">Voluntarios</div></div>
+                    <div class="stat-card"><div class="number">${shelters.length}</div><div class="label">Refugios</div></div>
+                `;
+            } catch (e) {
+                document.getElementById('statsGrid').innerHTML = '<p>Error al cargar estadísticas</p>';
+            }
+        }
+
+        // ==================== HEATMAP / MAPA DE ALERTAS ====================
+        let heatmapMap = null;
+
+        async function loadHeatmap() {
+            const container = document.getElementById('heatmapContainer');
+            if (!container) return;
+
+            try {
+                // Fetch all data with coordinates
+                const [damageReports, shelters, medical] = await Promise.all([
+                    api('/damage-reports/?limit=200').catch(() => []),
+                    api('/shelters/?limit=200').catch(() => []),
+                    api('/medical-support/?limit=200').catch(() => []),
+                ]);
+
+                // Clear loading
+                container.innerHTML = '';
+
+                // Initialize map centered on Venezuela
+                if (!heatmapMap) {
+                    heatmapMap = L.map('heatmapContainer').setView([6.4238, -66.5897], 6);
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap contributors',
+                        maxZoom: 18,
+                    }).addTo(heatmapMap);
+                }
+
+                // Clear existing layers
+                heatmapMap.eachLayer(layer => {
+                    if (layer instanceof L.Marker || layer instanceof L.CircleMarker) {
+                        heatmapMap.removeLayer(layer);
+                    }
+                });
+
+                // Add damage report markers
+                if (damageReports.length > 0) {
+                    damageReports.forEach(r => {
+                        const lat = parseFloat(r.location_lat);
+                        const lng = parseFloat(r.location_lng);
+                        if (!lat || !lng || (lat === 0 && lng === 0)) return;
+
+                        const severityColors = {
+                            'collapsed': '#e74c3c',
+                            'severe': '#e74c3c',
+                            'moderate': '#f39c12',
+                            'minor': '#3498db',
+                        };
+                        const color = severityColors[r.severity] || '#f39c12';
+                        const radius = r.severity === 'collapsed' ? 12 : r.severity === 'severe' ? 10 : r.severity === 'moderate' ? 8 : 6;
+
+                        const marker = L.circleMarker([lat, lng], {
+                            radius: radius,
+                            fillColor: color,
+                            color: '#fff',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.8,
+                        }).addTo(heatmapMap);
+
+                        marker.bindPopup(`
+                            <b>${r.location_address || 'Sin dirección'}</b><br>
+                            Severidad: <strong>${r.severity}</strong><br>
+                            ${r.people_affected ? `Afectados: ${r.people_affected}<br>` : ''}
+                            ${r.needs_evacuation ? '🚨 Requiere evacuación<br>' : ''}
+                            <a href="#" onclick="navigate('damage')" style="color:var(--primary);">Ver detalles</a>
+                        `);
+                    });
+                }
+
+                // Add shelter markers
+                if (shelters.length > 0) {
+                    shelters.forEach(s => {
+                        if (!s.latitude || !s.longitude) return;
+                        const marker = L.circleMarker([s.latitude, s.longitude], {
+                            radius: 8,
+                            fillColor: '#27ae60',
+                            color: '#fff',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.8,
+                        }).addTo(heatmapMap);
+                        marker.bindPopup(`
+                            <b>🏠 ${s.name || 'Refugio'}</b><br>
+                            ${s.address || ''}<br>
+                            Capacidad: ${s.capacity || 0} | Ocupación: ${s.current_occupancy || 0}
+                        `);
+                    });
+                }
+
+                // Add medical support markers
+                if (medical.length > 0) {
+                    medical.forEach(m => {
+                        if (!m.latitude && !m.longitude) return;
+                        const lat = parseFloat(m.latitude);
+                        const lng = parseFloat(m.longitude);
+                        if (!lat || !lng) return;
+                        const marker = L.circleMarker([lat, lng], {
+                            radius: 8,
+                            fillColor: '#8e44ad',
+                            color: '#fff',
+                            weight: 2,
+                            opacity: 1,
+                            fillOpacity: 0.8,
+                        }).addTo(heatmapMap);
+                        marker.bindPopup(`
+                            <b>🏥 ${m.provider_name || 'Apoyo Médico'}</b><br>
+                            Tipo: ${m.support_type || m.provider_type || '—'}<br>
+                            ${m.phone ? `Tel: ${m.phone}` : ''}
+                        `);
+                    });
+                }
+
+                // Fit bounds to show all markers
+                const allMarkers = [];
+                heatmapMap.eachLayer(layer => {
+                    if (layer instanceof L.CircleMarker) {
+                        allMarkers.push(layer.getLatLng());
+                    }
+                });
+                if (allMarkers.length > 0) {
+                    const bounds = L.latLngBounds(allMarkers);
+                    heatmapMap.fitBounds(bounds, { padding: [30, 30], maxZoom: 14 });
+                }
+
+            } catch (e) {
+                container.innerHTML = `<div class="empty-state"><p style="color:var(--danger);">Error al cargar mapa: ${e.message}</p></div>`;
+            }
+        }
+
+        // ==================== DAMAGE REPORTS ====================
+        function renderDamageReports(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Reportes de Daño</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showDamageForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="search-bar">
+                        <input type="text" id="damageSearch" placeholder="Buscar por zona..." onkeyup="loadDamageList()">
+                        <select id="damageFilter" onchange="loadDamageList()">
+                            <option value="">Todos</option>
+                            <option value="minor">Menor</option>
+                            <option value="moderate">Moderado</option>
+                            <option value="severe">Severo</option>
+                            <option value="collapsed">Colapsado</option>
+                        </select>
+                        <button class="btn btn-outline btn-sm" onclick="document.getElementById('damageFilter').value='';loadDamageList()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div id="damageList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="damageModal">
+                    <div class="modal">
+                        <h2 id="damageModalTitle">Nuevo Reporte de Daño</h2>
+                        <form id="damageForm" onsubmit="submitDamage(event)">
+                            <input type="hidden" id="damageEditId">
+                            <div class="form-group">
+                                <label>Dirección *</label>
+                                <input type="text" id="damageAddress" required>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group">
+                                    <label>Latitud</label>
+                                    <input type="number" step="any" id="damageLat">
+                                </div>
+                                <div class="form-group">
+                                    <label>Longitud</label>
+                                    <input type="number" step="any" id="damageLng">
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group">
+                                    <label>Severidad</label>
+                                    <select id="damageSeverity">
+                                        <option value="minor">Menor</option>
+                                        <option value="moderate" selected>Moderado</option>
+                                        <option value="severe">Severo</option>
+                                        <option value="collapsed">Colapsado</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Tipo</label>
+                                    <select id="damageType">
+                                        <option value="">Seleccionar</option>
+                                        <option value="residential">Residencial</option>
+                                        <option value="commercial">Comercial</option>
+                                        <option value="industrial">Industrial</option>
+                                        <option value="public">Público</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Descripción</label>
+                                <textarea id="damageDesc" rows="3"></textarea>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group">
+                                    <label>Afectados</label>
+                                    <input type="number" id="damagePeople" min="0">
+                                </div>
+                                <div class="form-group" style="display:flex;align-items:center;gap:8px;padding-top:24px;">
+                                    <input type="checkbox" id="damageEvac">
+                                    <label for="damageEvac" style="margin:0;">Requiere evacuación</label>
+                                </div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('damageModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadDamageList();
+        }
+
+        async function loadDamageList() {
+            const container = document.getElementById('damageList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const search = document.getElementById('damageSearch')?.value || '';
+                const severity = document.getElementById('damageFilter')?.value || '';
+                let url = '/damage-reports/?limit=50';
+                if (severity) url += `&severity=${severity}`;
+                if (search) url += `&zone=${encodeURIComponent(search)}`;
+                const data = await api(url);
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-building"></i><p>No hay reportes de daño</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Dirección</th><th>Severidad</th><th>Afectados</th><th>Evac</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(r => `
+                        <tr>
+                            <td>${r.location_address || 'Sin dirección'}</td>
+                            <td><span class="badge badge-${r.severity === 'severe' || r.severity === 'collapsed' ? 'danger' : 'warning'}">${r.severity}</span></td>
+                            <td>${r.people_affected || 0}</td>
+                            <td>${r.needs_evacuation ? '🚨' : '—'}</td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(r) ? `<button class="btn-edit" onclick="editDamage(${r.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(r) ? `<button class="btn-delete" onclick="deleteDamage(${r.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) {
+                container.innerHTML = `<div class="empty-state"><p style="color:var(--danger)">Error: ${e.message}</p></div>`;
+            }
+        }
+
+        function showDamageForm() { document.getElementById('damageModal').classList.add('active'); }
+
+        async function submitDamage(e) {
+            e.preventDefault();
+            const editId = document.getElementById('damageEditId').value;
+            const data = {
+                location_address: document.getElementById('damageAddress').value,
+                location_lat: parseFloat(document.getElementById('damageLat').value) || 0,
+                location_lng: parseFloat(document.getElementById('damageLng').value) || 0,
+                severity: document.getElementById('damageSeverity').value,
+                description: document.getElementById('damageDesc').value || 'Sin descripción',
+                building_type: document.getElementById('damageType').value || undefined,
+                people_affected: parseInt(document.getElementById('damagePeople').value) || undefined,
+                needs_evacuation: document.getElementById('damageEvac').checked,
+            };
+            try {
+                if (editId) {
+                    await api(`/damage-reports/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Reporte actualizado', 'success');
+                } else {
+                    await api('/damage-reports/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Reporte creado', 'success');
+                }
+                closeModal('damageModal');
+                document.getElementById('damageForm').reset();
+                document.getElementById('damageEditId').value = '';
+                loadDamageList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editDamage(id) {
+            try {
+                const r = await api(`/damage-reports/${id}`);
+                document.getElementById('damageEditId').value = id;
+                document.getElementById('damageAddress').value = r.location_address || '';
+                document.getElementById('damageLat').value = r.location_lat || '';
+                document.getElementById('damageLng').value = r.location_lng || '';
+                document.getElementById('damageSeverity').value = r.severity || 'moderate';
+                document.getElementById('damageType').value = r.building_type || '';
+                document.getElementById('damageDesc').value = r.description || '';
+                document.getElementById('damagePeople').value = r.people_affected || '';
+                document.getElementById('damageEvac').checked = r.needs_evacuation || false;
+                document.getElementById('damageModalTitle').textContent = 'Editar Reporte';
+                document.getElementById('damageModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteDamage(id) {
+            if (!confirm('¿Eliminar este reporte?')) return;
+            try {
+                await api(`/damage-reports/${id}`, { method: 'DELETE' });
+                showToast('Reporte eliminado', 'success');
+                loadDamageList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== MISSING PERSONS ====================
+        function renderMissingPersons(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Personas Desaparecidas</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showMissingForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="search-bar">
+                        <input type="text" id="missingSearch" placeholder="Buscar por nombre..." onkeyup="loadMissingList()">
+                    </div>
+                    <div id="missingList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="missingModal">
+                    <div class="modal">
+                        <h2 id="missingModalTitle">Nueva Persona</h2>
+                        <form id="missingForm" onsubmit="submitMissing(event)">
+                            <input type="hidden" id="missingEditId">
+                            <div class="form-group"><label>Nombre Completo *</label><input type="text" id="missingName" required></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group"><label>Edad</label><input type="number" id="missingAge"></div>
+                                <div class="form-group"><label>Género</label>
+                                    <select id="missingGender"><option value="">—</option><option value="M">Masculino</option><option value="F">Femenino</option></select>
+                                </div>
+                            </div>
+                            <div class="form-group"><label>Última ubicación</label><input type="text" id="missingLocation"></div>
+                            <div class="form-group"><label>Descripción</label><textarea id="missingDesc" rows="3"></textarea></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('missingModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadMissingList();
+        }
+
+        async function loadMissingList() {
+            const container = document.getElementById('missingList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/missing-persons/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No hay registros</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Edad</th><th>Género</th><th>Última ubicación</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(p => `
+                        <tr>
+                            <td><strong>${p.full_name || 'Sin nombre'}</strong></td>
+                            <td>${p.age || '—'}</td>
+                            <td>${p.gender || '—'}</td>
+                            <td>${p.last_seen_location || '—'}</td>
+                            <td><span class="badge badge-${p.status === 'found' ? 'success' : 'warning'}">${p.status || 'missing'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(p) ? `<button class="btn-edit" onclick="editMissing(${p.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(p) ? `<button class="btn-delete" onclick="deleteMissing(${p.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showMissingForm() { document.getElementById('missingModal').classList.add('active'); }
+
+        async function submitMissing(e) {
+            e.preventDefault();
+            const editId = document.getElementById('missingEditId').value;
+            const data = {
+                full_name: document.getElementById('missingName').value,
+                age: parseInt(document.getElementById('missingAge').value) || undefined,
+                gender: document.getElementById('missingGender').value || undefined,
+                last_seen_location: document.getElementById('missingLocation').value || undefined,
+                description: document.getElementById('missingDesc').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/missing-persons/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/missing-persons/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('missingModal');
+                document.getElementById('missingForm').reset();
+                document.getElementById('missingEditId').value = '';
+                loadMissingList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editMissing(id) {
+            try {
+                const p = await api(`/missing-persons/${id}`);
+                document.getElementById('missingEditId').value = id;
+                document.getElementById('missingName').value = p.full_name || '';
+                document.getElementById('missingAge').value = p.age || '';
+                document.getElementById('missingGender').value = p.gender || '';
+                document.getElementById('missingLocation').value = p.last_seen_location || '';
+                document.getElementById('missingDesc').value = p.description || '';
+                document.getElementById('missingModalTitle').textContent = 'Editar Persona';
+                document.getElementById('missingModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteMissing(id) {
+            if (!confirm('¿Eliminar este registro?')) return;
+            try { await api(`/missing-persons/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadMissingList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== SUPPLIES ====================
+        function renderSupplies(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Insumos</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showSupplyForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="supplyList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="supplyModal">
+                    <div class="modal">
+                        <h2 id="supplyModalTitle">Nuevo Insumo</h2>
+                        <form id="supplyForm" onsubmit="submitSupply(event)">
+                            <input type="hidden" id="supplyEditId">
+                            <div class="form-group"><label>Nombre *</label><input type="text" id="supplyName" required></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group"><label>Tipo</label>
+                                    <select id="supplyType"><option value="food">Alimento</option><option value="water">Agua</option><option value="medicine">Medicina</option><option value="clothing">Ropa</option><option value="blankets">Cobijas</option><option value="tools">Herramientas</option><option value="hygiene">Higiene</option><option value="other">Otro</option></select>
+                                </div>
+                                <div class="form-group"><label>Urgencia</label>
+                                    <select id="supplyUrgency"><option value="low">Baja</option><option value="medium" selected>Media</option><option value="high">Alta</option><option value="critical">Crítica</option></select>
+                                </div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group"><label>Cantidad</label><input type="number" id="supplyQty" value="1"></div>
+                                <div class="form-group"><label>Unidad</label><input type="text" id="supplyUnit" value="unidades"></div>
+                            </div>
+                            <div class="form-group"><label>Zona *</label><input type="text" id="supplyZone" required></div>
+                            <div class="form-group"><label>Contacto</label><input type="text" id="supplyContact"></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('supplyModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadSupplyList();
+        }
+
+        async function loadSupplyList() {
+            const container = document.getElementById('supplyList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/supplies/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-boxes"></i><p>No hay insumos</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Tipo</th><th>Cantidad</th><th>Zona</th><th>Urgencia</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(s => `
+                        <tr>
+                            <td><strong>${s.name || 'Sin nombre'}</strong></td>
+                            <td>${s.supply_type || '—'}</td>
+                            <td>${s.quantity || 0} ${s.unit || ''}</td>
+                            <td>${s.location_zone || '—'}</td>
+                            <td><span class="badge badge-${s.urgency === 'critical' || s.urgency === 'high' ? 'danger' : 'warning'}">${s.urgency || 'medium'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(s) ? `<button class="btn-edit" onclick="editSupply(${s.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(s) ? `<button class="btn-delete" onclick="deleteSupply(${s.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showSupplyForm() { document.getElementById('supplyModal').classList.add('active'); }
+
+        async function submitSupply(e) {
+            e.preventDefault();
+            const editId = document.getElementById('supplyEditId').value;
+            const data = {
+                name: document.getElementById('supplyName').value,
+                supply_type: document.getElementById('supplyType').value,
+                quantity: parseInt(document.getElementById('supplyQty').value) || 1,
+                unit: document.getElementById('supplyUnit').value || 'unidades',
+                urgency: document.getElementById('supplyUrgency').value,
+                location_zone: document.getElementById('supplyZone').value,
+                contact_name: document.getElementById('supplyContact').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/supplies/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/supplies/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('supplyModal');
+                document.getElementById('supplyForm').reset();
+                document.getElementById('supplyEditId').value = '';
+                loadSupplyList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editSupply(id) {
+            try {
+                const s = await api(`/supplies/${id}`);
+                document.getElementById('supplyEditId').value = id;
+                document.getElementById('supplyName').value = s.name || '';
+                document.getElementById('supplyType').value = s.supply_type || 'food';
+                document.getElementById('supplyQty').value = s.quantity || 1;
+                document.getElementById('supplyUnit').value = s.unit || 'unidades';
+                document.getElementById('supplyUrgency').value = s.urgency || 'medium';
+                document.getElementById('supplyZone').value = s.location_zone || '';
+                document.getElementById('supplyContact').value = s.contact_name || '';
+                document.getElementById('supplyModalTitle').textContent = 'Editar Insumo';
+                document.getElementById('supplyModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteSupply(id) {
+            if (!confirm('¿Eliminar este insumo?')) return;
+            try { await api(`/supplies/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadSupplyList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== VOLUNTEERS ====================
+        function renderVolunteers(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Voluntarios</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showVolunteerForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="volunteerList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="volunteerModal">
+                    <div class="modal">
+                        <h2 id="volunteerModalTitle">Nuevo Voluntario</h2>
+                        <form id="volunteerForm" onsubmit="submitVolunteer(event)">
+                            <input type="hidden" id="volunteerEditId">
+                            <div class="form-group"><label>Nombre *</label><input type="text" id="volName" required></div>
+                            <div class="form-group"><label>Teléfono *</label><input type="text" id="volPhone" required></div>
+                            <div class="form-group"><label>Habilidades (separadas por coma)</label><input type="text" id="volSkills" placeholder="rescate, primeros auxilios, logística"></div>
+                            <div class="form-group"><label>Zona asignada</label><input type="text" id="volZone"></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('volunteerModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadVolunteerList();
+        }
+
+        async function loadVolunteerList() {
+            const container = document.getElementById('volunteerList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/volunteers/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-hands-helping"></i><p>No hay voluntarios</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Teléfono</th><th>Habilidades</th><th>Zona</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(v => `
+                        <tr>
+                            <td><strong>${v.full_name || 'Sin nombre'}</strong></td>
+                            <td>${v.phone || '—'}</td>
+                            <td>${v.skills ? (Array.isArray(v.skills) ? v.skills.join(', ') : v.skills) : '—'}</td>
+                            <td>${v.assigned_zone || '—'}</td>
+                            <td><span class="badge badge-${v.is_available ? 'success' : 'warning'}">${v.is_available ? 'Disponible' : 'Ocupado'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(v) ? `<button class="btn-edit" onclick="editVolunteer(${v.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(v) ? `<button class="btn-delete" onclick="deleteVolunteer(${v.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showVolunteerForm() { document.getElementById('volunteerModal').classList.add('active'); }
+
+        async function submitVolunteer(e) {
+            e.preventDefault();
+            const editId = document.getElementById('volunteerEditId').value;
+            const skills = document.getElementById('volSkills').value;
+            const data = {
+                full_name: document.getElementById('volName').value,
+                phone: document.getElementById('volPhone').value,
+                skills: skills ? skills.split(',').map(s => s.trim()) : [],
+                assigned_zone: document.getElementById('volZone').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/volunteers/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/volunteers/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('volunteerModal');
+                document.getElementById('volunteerForm').reset();
+                document.getElementById('volunteerEditId').value = '';
+                loadVolunteerList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editVolunteer(id) {
+            try {
+                const v = await api(`/volunteers/${id}`);
+                document.getElementById('volunteerEditId').value = id;
+                document.getElementById('volName').value = v.full_name || '';
+                document.getElementById('volPhone').value = v.phone || '';
+                document.getElementById('volSkills').value = v.skills ? (Array.isArray(v.skills) ? v.skills.join(', ') : v.skills) : '';
+                document.getElementById('volZone').value = v.assigned_zone || '';
+                document.getElementById('volunteerModalTitle').textContent = 'Editar Voluntario';
+                document.getElementById('volunteerModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteVolunteer(id) {
+            if (!confirm('¿Eliminar este voluntario?')) return;
+            try { await api(`/volunteers/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadVolunteerList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== SHELTERS ====================
+        function renderShelters(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Refugios</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showShelterForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="shelterList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="shelterModal">
+                    <div class="modal">
+                        <h2 id="shelterModalTitle">Nuevo Refugio</h2>
+                        <form id="shelterForm" onsubmit="submitShelter(event)">
+                            <input type="hidden" id="shelterEditId">
+                            <div class="form-group"><label>Nombre *</label><input type="text" id="shelterName" required></div>
+                            <div class="form-group"><label>Dirección *</label><input type="text" id="shelterAddress" required></div>
+                            <div class="form-group"><label>Capacidad</label><input type="number" id="shelterCapacity" value="50"></div>
+                            <div class="form-group"><label>Contacto</label><input type="text" id="shelterContact"></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('shelterModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadShelterList();
+        }
+
+        async function loadShelterList() {
+            const container = document.getElementById('shelterList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/shelters/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-home"></i><p>No hay refugios</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Dirección</th><th>Capacidad</th><th>Ocupación</th><th>Contacto</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(s => `
+                        <tr>
+                            <td><strong>${s.name || 'Sin nombre'}</strong></td>
+                            <td>${s.address || '—'}</td>
+                            <td>${s.capacity || 0}</td>
+                            <td>${s.current_occupancy || 0}</td>
+                            <td>${s.contact_name || '—'}</td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(s) ? `<button class="btn-edit" onclick="editShelter(${s.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(s) ? `<button class="btn-delete" onclick="deleteShelter(${s.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showShelterForm() { document.getElementById('shelterModal').classList.add('active'); }
+
+        async function submitShelter(e) {
+            e.preventDefault();
+            const editId = document.getElementById('shelterEditId').value;
+            const data = {
+                name: document.getElementById('shelterName').value,
+                address: document.getElementById('shelterAddress').value,
+                capacity: parseInt(document.getElementById('shelterCapacity').value) || 50,
+                contact_name: document.getElementById('shelterContact').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/shelters/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/shelters/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('shelterModal');
+                document.getElementById('shelterForm').reset();
+                document.getElementById('shelterEditId').value = '';
+                loadShelterList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editShelter(id) {
+            try {
+                const s = await api(`/shelters/${id}`);
+                document.getElementById('shelterEditId').value = id;
+                document.getElementById('shelterName').value = s.name || '';
+                document.getElementById('shelterAddress').value = s.address || '';
+                document.getElementById('shelterCapacity').value = s.capacity || 50;
+                document.getElementById('shelterContact').value = s.contact_name || '';
+                document.getElementById('shelterModalTitle').textContent = 'Editar Refugio';
+                document.getElementById('shelterModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteShelter(id) {
+            if (!confirm('¿Eliminar este refugio?')) return;
+            try { await api(`/shelters/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadShelterList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== PATIENTS ====================
+        function renderPatients(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Pacientes</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showPatientForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="patientList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="patientModal">
+                    <div class="modal">
+                        <h2 id="patientModalTitle">Nuevo Paciente</h2>
+                        <form id="patientForm" onsubmit="submitPatient(event)">
+                            <input type="hidden" id="patientEditId">
+                            <div class="form-group"><label>Nombre *</label><input type="text" id="patientName" required></div>
+                            <div class="form-group"><label>Hospital *</label><input type="text" id="patientHospital" required></div>
+                            <div class="form-group"><label>Condición</label><textarea id="patientCondition" rows="2"></textarea></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('patientModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadPatientList();
+        }
+
+        async function loadPatientList() {
+            const container = document.getElementById('patientList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/patients/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-hospital"></i><p>No hay pacientes</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Hospital</th><th>Condición</th><th>Severidad</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(p => `
+                        <tr>
+                            <td><strong>${p.full_name || 'Sin nombre'}</strong></td>
+                            <td>${p.hospital_name || '—'}</td>
+                            <td>${p.condition || '—'}</td>
+                            <td><span class="badge badge-${p.severity === 'critical' || p.severity === 'high' ? 'danger' : 'warning'}">${p.severity || 'medium'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(p) ? `<button class="btn-edit" onclick="editPatient(${p.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(p) ? `<button class="btn-delete" onclick="deletePatient(${p.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showPatientForm() { document.getElementById('patientModal').classList.add('active'); }
+
+        async function submitPatient(e) {
+            e.preventDefault();
+            const editId = document.getElementById('patientEditId').value;
+            const data = {
+                full_name: document.getElementById('patientName').value,
+                hospital_name: document.getElementById('patientHospital').value,
+                condition: document.getElementById('patientCondition').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/patients/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/patients/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('patientModal');
+                document.getElementById('patientForm').reset();
+                document.getElementById('patientEditId').value = '';
+                loadPatientList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editPatient(id) {
+            try {
+                const p = await api(`/patients/${id}`);
+                document.getElementById('patientEditId').value = id;
+                document.getElementById('patientName').value = p.full_name || '';
+                document.getElementById('patientHospital').value = p.hospital_name || '';
+                document.getElementById('patientCondition').value = p.condition || '';
+                document.getElementById('patientModalTitle').textContent = 'Editar Paciente';
+                document.getElementById('patientModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deletePatient(id) {
+            if (!confirm('¿Eliminar este paciente?')) return;
+            try { await api(`/patients/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadPatientList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== PETS ====================
+        function renderPets(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Mascotas</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showPetForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="petList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="petModal">
+                    <div class="modal">
+                        <h2 id="petModalTitle">Nueva Mascota</h2>
+                        <form id="petForm" onsubmit="submitPet(event)">
+                            <input type="hidden" id="petEditId">
+                            <div class="form-group"><label>Tipo *</label>
+                                <select id="petType"><option value="dog">Perro</option><option value="cat">Gato</option><option value="other">Otro</option></select>
+                            </div>
+                            <div class="form-group"><label>Nombre</label><input type="text" id="petName"></div>
+                            <div class="form-group"><label>Descripción</label><textarea id="petDesc" rows="2"></textarea></div>
+                            <div class="form-group"><label>Última ubicación</label><input type="text" id="petLocation"></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('petModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadPetList();
+        }
+
+        async function loadPetList() {
+            const container = document.getElementById('petList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/pets/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-paw"></i><p>No hay mascotas registradas</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Tipo</th><th>Nombre</th><th>Descripción</th><th>Ubicación</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(p => `
+                        <tr>
+                            <td>${p.pet_type || '—'}</td>
+                            <td><strong>${p.name || 'Sin nombre'}</strong></td>
+                            <td>${p.description || '—'}</td>
+                            <td>${p.last_seen_location || '—'}</td>
+                            <td><span class="badge badge-${p.status === 'found' ? 'success' : 'warning'}">${p.status || 'lost'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(p) ? `<button class="btn-edit" onclick="editPet(${p.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(p) ? `<button class="btn-delete" onclick="deletePet(${p.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showPetForm() { document.getElementById('petModal').classList.add('active'); }
+
+        async function submitPet(e) {
+            e.preventDefault();
+            const editId = document.getElementById('petEditId').value;
+            const data = {
+                pet_type: document.getElementById('petType').value,
+                name: document.getElementById('petName').value || undefined,
+                description: document.getElementById('petDesc').value || undefined,
+                last_seen_location: document.getElementById('petLocation').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/pets/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/pets/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('petModal');
+                document.getElementById('petForm').reset();
+                document.getElementById('petEditId').value = '';
+                loadPetList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editPet(id) {
+            try {
+                const p = await api(`/pets/${id}`);
+                document.getElementById('petEditId').value = id;
+                document.getElementById('petType').value = p.pet_type || 'dog';
+                document.getElementById('petName').value = p.name || '';
+                document.getElementById('petDesc').value = p.description || '';
+                document.getElementById('petLocation').value = p.last_seen_location || '';
+                document.getElementById('petModalTitle').textContent = 'Editar Mascota';
+                document.getElementById('petModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deletePet(id) {
+            if (!confirm('¿Eliminar esta mascota?')) return;
+            try { await api(`/pets/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadPetList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== LOGISTICS ====================
+        function renderLogistics(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Logística</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showLogisticsForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="logisticsList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="logisticsModal">
+                    <div class="modal">
+                        <h2 id="logisticsModalTitle">Nuevo Transporte</h2>
+                        <form id="logisticsForm" onsubmit="submitLogistics(event)">
+                            <input type="hidden" id="logisticsEditId">
+                            <div class="form-group"><label>Tipo *</label><input type="text" id="logisticsType" required placeholder="camión, ambulancia, etc."></div>
+                            <div class="form-group"><label>Conductor</label><input type="text" id="logisticsDriver"></div>
+                            <div class="form-group"><label>Teléfono</label><input type="text" id="logisticsPhone"></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+                                <div class="form-group"><label>Origen *</label><input type="text" id="logisticsOrigin" required></div>
+                                <div class="form-group"><label>Destino *</label><input type="text" id="logisticsDest" required></div>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('logisticsModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadLogisticsList();
+        }
+
+        async function loadLogisticsList() {
+            const container = document.getElementById('logisticsList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/logistics/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-truck"></i><p>No hay registros de logística</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Tipo</th><th>Conductor</th><th>Origen</th><th>Destino</th><th>Estado</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(l => `
+                        <tr>
+                            <td><strong>${l.transport_type || '—'}</strong></td>
+                            <td>${l.driver_name || '—'}</td>
+                            <td>${l.origin || '—'}</td>
+                            <td>${l.destination || '—'}</td>
+                            <td><span class="badge badge-${l.route_status === 'completed' ? 'success' : l.route_status === 'in_transit' ? 'warning' : 'info'}">${l.route_status || 'pending'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(l) ? `<button class="btn-edit" onclick="editLogistics(${l.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(l) ? `<button class="btn-delete" onclick="deleteLogistics(${l.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showLogisticsForm() { document.getElementById('logisticsModal').classList.add('active'); }
+
+        async function submitLogistics(e) {
+            e.preventDefault();
+            const editId = document.getElementById('logisticsEditId').value;
+            const data = {
+                transport_type: document.getElementById('logisticsType').value,
+                driver_name: document.getElementById('logisticsDriver').value || undefined,
+                driver_phone: document.getElementById('logisticsPhone').value || undefined,
+                origin: document.getElementById('logisticsOrigin').value,
+                destination: document.getElementById('logisticsDest').value,
+            };
+            try {
+                if (editId) {
+                    await api(`/logistics/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/logistics/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('logisticsModal');
+                document.getElementById('logisticsForm').reset();
+                document.getElementById('logisticsEditId').value = '';
+                loadLogisticsList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editLogistics(id) {
+            try {
+                const l = await api(`/logistics/${id}`);
+                document.getElementById('logisticsEditId').value = id;
+                document.getElementById('logisticsType').value = l.transport_type || '';
+                document.getElementById('logisticsDriver').value = l.driver_name || '';
+                document.getElementById('logisticsPhone').value = l.driver_phone || '';
+                document.getElementById('logisticsOrigin').value = l.origin || '';
+                document.getElementById('logisticsDest').value = l.destination || '';
+                document.getElementById('logisticsModalTitle').textContent = 'Editar Transporte';
+                document.getElementById('logisticsModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteLogistics(id) {
+            if (!confirm('¿Eliminar este registro?')) return;
+            try { await api(`/logistics/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadLogisticsList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== MEDICAL ====================
+        function renderMedical(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Apoyo Médico</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showMedicalForm()"><i class="fas fa-plus"></i> Nuevo</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div id="medicalList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="medicalModal">
+                    <div class="modal">
+                        <h2 id="medicalModalTitle">Nuevo Apoyo Médico</h2>
+                        <form id="medicalForm" onsubmit="submitMedical(event)">
+                            <input type="hidden" id="medicalEditId">
+                            <div class="form-group"><label>Tipo *</label>
+                                <select id="medicalType"><option value="hospital">Hospital</option><option value="clinic">Clínica</option><option value="ambulance">Ambulancia</option><option value="psychologist">Psicólogo</option><option value="other">Otro</option></select>
+                            </div>
+                            <div class="form-group"><label>Nombre *</label><input type="text" id="medicalName" required></div>
+                            <div class="form-group"><label>Teléfono *</label><input type="text" id="medicalPhone" required></div>
+                            <div class="form-group"><label>Dirección</label><input type="text" id="medicalAddress"></div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('medicalModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadMedicalList();
+        }
+
+        async function loadMedicalList() {
+            const container = document.getElementById('medicalList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api('/medical-support/?limit=50');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-medkit"></i><p>No hay registros médicos</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Tipo</th><th>Nombre</th><th>Teléfono</th><th>Dirección</th><th>Disponible</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.map(m => `
+                        <tr>
+                            <td><strong>${m.support_type || m.provider_type || '—'}</strong></td>
+                            <td>${m.provider_name || '—'}</td>
+                            <td>${m.phone || '—'}</td>
+                            <td>${m.address || '—'}</td>
+                            <td><span class="badge badge-${m.is_available ? 'success' : 'warning'}">${m.is_available ? 'Sí' : 'No'}</span></td>
+                            <td>
+                                <div class="inline-actions">
+                                    ${canEdit(m) ? `<button class="btn-edit" onclick="editMedical(${m.id})"><i class="fas fa-edit"></i></button>` : ''}
+                                    ${canDelete(m) ? `<button class="btn-delete" onclick="deleteMedical(${m.id})"><i class="fas fa-trash"></i></button>` : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) { container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`; }
+        }
+
+        function showMedicalForm() { document.getElementById('medicalModal').classList.add('active'); }
+
+        async function submitMedical(e) {
+            e.preventDefault();
+            const editId = document.getElementById('medicalEditId').value;
+            const data = {
+                support_type: document.getElementById('medicalType').value,
+                provider_name: document.getElementById('medicalName').value,
+                provider_type: document.getElementById('medicalType').value,
+                phone: document.getElementById('medicalPhone').value,
+                address: document.getElementById('medicalAddress').value || undefined,
+            };
+            try {
+                if (editId) {
+                    await api(`/medical-support/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Actualizado', 'success');
+                } else {
+                    await api('/medical-support/', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Creado', 'success');
+                }
+                closeModal('medicalModal');
+                document.getElementById('medicalForm').reset();
+                document.getElementById('medicalEditId').value = '';
+                loadMedicalList();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editMedical(id) {
+            try {
+                const m = await api(`/medical-support/${id}`);
+                document.getElementById('medicalEditId').value = id;
+                document.getElementById('medicalType').value = m.support_type || m.provider_type || 'hospital';
+                document.getElementById('medicalName').value = m.provider_name || '';
+                document.getElementById('medicalPhone').value = m.phone || '';
+                document.getElementById('medicalAddress').value = m.address || '';
+                document.getElementById('medicalModalTitle').textContent = 'Editar Apoyo Médico';
+                document.getElementById('medicalModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteMedical(id) {
+            if (!confirm('¿Eliminar este registro?')) return;
+            try { await api(`/medical-support/${id}`, { method: 'DELETE' }); showToast('Eliminado', 'success'); loadMedicalList(); }
+            catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== MY REPORTS ====================
+        function renderMyReports(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Mis Registros</h1>
+                    <div class="actions">
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <p style="color:var(--text-secondary);margin-bottom:16px;">Aquí puedes ver todos los registros que has creado. Como <strong>${state.user?.role}</strong>, solo puedes editar tus propios registros.</p>
+                    <div class="tab-bar">
+                        <button class="active" onclick="switchMyTab('damage',this)">Daños</button>
+                        <button onclick="switchMyTab('missing',this)">Personas</button>
+                        <button onclick="switchMyTab('supplies',this)">Insumos</button>
+                        <button onclick="switchMyTab('volunteers',this)">Voluntarios</button>
+                    </div>
+                    <div id="myReportsContent"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+            `;
+            switchMyTab('damage');
+        }
+
+        async function switchMyTab(tab, btn) {
+            document.querySelectorAll('.tab-bar button').forEach(b => b.classList.remove('active'));
+            if (btn) btn.classList.add('active');
+            const container = document.getElementById('myReportsContent');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const data = await api(`/${tab === 'damage' ? 'damage-reports' : tab === 'missing' ? 'missing-persons' : tab === 'supplies' ? 'supplies' : 'volunteers'}/?my_only=true&limit=50`);
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-file-alt"></i><p>No tienes registros en esta categoría</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>#</th><th>${tab === 'damage' ? 'Dirección' : tab === 'missing' ? 'Nombre' : tab === 'supplies' ? 'Nombre' : 'Nombre'}</th><th>${tab === 'damage' ? 'Severidad' : tab === 'missing' ? 'Estado' : tab === 'supplies' ? 'Zona' : 'Teléfono'}</th><th>Creado</th></tr></thead>
+                    <tbody>${data.map((r, i) => `
+                        <tr>
+                            <td>${i + 1}</td>
+                            <td><strong>${r.location_address || r.full_name || r.name || '—'}</strong></td>
+                            <td>${r.severity || r.status || r.location_zone || r.phone || '—'}</td>
+                            <td>${r.created_at ? new Date(r.created_at).toLocaleDateString() : '—'}</td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) {
+                container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`;
+            }
+        }
+
+        // ==================== ADMIN USERS ====================
+        function renderAdminUsers(main) {
+            main.innerHTML = `
+                <div class="page-header">
+                    <h1>Administración de Usuarios</h1>
+                    <div class="actions">
+                        <button class="btn btn-primary btn-sm" onclick="showUserForm()"><i class="fas fa-plus"></i> Nuevo Usuario</button>
+                        <button class="btn btn-outline btn-sm" onclick="navigate('dashboard')"><i class="fas fa-arrow-left"></i> Volver</button>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="search-bar">
+                        <input type="text" id="userSearch" placeholder="Buscar por nombre, usuario o email..." onkeyup="loadUsers()">
+                        <select id="userRoleFilter" onchange="loadUsers()">
+                            <option value="">Todos los roles</option>
+                            <option value="admin">Admin</option>
+                            <option value="editor">Editor</option>
+                            <option value="coordinator">Coordinador</option>
+                            <option value="rescuer">Rescatista</option>
+                            <option value="volunteer">Voluntario</option>
+                            <option value="reporter">Reportador</option>
+                            <option value="viewer">Visor</option>
+                        </select>
+                    </div>
+                    <div id="userList"><div class="loading"><i class="fas fa-spinner"></i> Cargando...</div></div>
+                </div>
+                <div class="modal-overlay" id="userModal">
+                    <div class="modal">
+                        <h2 id="userModalTitle">Nuevo Usuario</h2>
+                        <form id="userForm" onsubmit="submitUser(event)">
+                            <input type="hidden" id="userEditId">
+                            <div class="form-group"><label>Nombre Completo *</label><input type="text" id="userFullName" required></div>
+                            <div class="form-group"><label>Nombre de Usuario *</label><input type="text" id="userUsername" required></div>
+                            <div class="form-group"><label>Email</label><input type="email" id="userEmail"></div>
+                            <div class="form-group"><label>Teléfono</label><input type="text" id="userPhone"></div>
+                            <div class="form-group"><label>Contraseña ${state.user?.role === 'admin' ? '(dejar vacío para no cambiar)' : '*'}</label>
+                                <input type="password" id="userPassword" ${state.user?.role !== 'admin' ? 'required' : ''}>
+                            </div>
+                            <div class="form-group"><label>Rol</label>
+                                <select id="userRole">
+                                    <option value="reporter">Reportador</option>
+                                    <option value="viewer">Visor</option>
+                                    <option value="volunteer">Voluntario</option>
+                                    <option value="rescuer">Rescatista</option>
+                                    <option value="coordinator">Coordinador</option>
+                                    <option value="editor">Editor</option>
+                                    <option value="admin">Administrador</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label><input type="checkbox" id="userActive" checked> Usuario activo</label>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="btn btn-outline" onclick="closeModal('userModal')">Cancelar</button>
+                                <button type="submit" class="btn btn-primary">Guardar</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            `;
+            loadUsers();
+        }
+
+        async function loadUsers() {
+            const container = document.getElementById('userList');
+            if (!container) return;
+            container.innerHTML = '<div class="loading"><i class="fas fa-spinner"></i> Cargando...</div>';
+            try {
+                const search = document.getElementById('userSearch')?.value || '';
+                const role = document.getElementById('userRoleFilter')?.value || '';
+                let url = '/admin/users?limit=100';
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                if (role) url += `&role=${role}`;
+                const data = await api(url);
+                if (!data || !data.users || data.users.length === 0) {
+                    container.innerHTML = '<div class="empty-state"><i class="fas fa-users"></i><p>No hay usuarios</p></div>';
+                    return;
+                }
+                container.innerHTML = `<div class="table-container"><table>
+                    <thead><tr><th>Nombre</th><th>Usuario</th><th>Email</th><th>Rol</th><th>Estado</th><th>Proveedor</th><th>Acciones</th></tr></thead>
+                    <tbody>${data.users.map(u => `
+                        <tr>
+                            <td><strong>${u.full_name}</strong></td>
+                            <td>${u.username}</td>
+                            <td>${u.email || '—'}</td>
+                            <td><span class="badge badge-${u.role}">${u.role}</span></td>
+                            <td><span class="badge badge-${u.is_active ? 'active' : 'inactive'}">${u.is_active ? 'Activo' : 'Inactivo'}</span></td>
+                            <td>${u.auth_provider || '—'}</td>
+                            <td>
+                                <div class="inline-actions">
+                                    <button class="btn-edit" onclick="editUser(${u.id})"><i class="fas fa-edit"></i></button>
+                                    <button class="btn-delete" onclick="deleteUser(${u.id})"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    `).join('')}</tbody></table></div>`;
+            } catch (e) {
+                container.innerHTML = `<p style="color:var(--danger);padding:20px;">Error: ${e.message}</p>`;
+            }
+        }
+
+        function showUserForm() {
+            document.getElementById('userModalTitle').textContent = 'Nuevo Usuario';
+            document.getElementById('userForm').reset();
+            document.getElementById('userEditId').value = '';
+            document.getElementById('userActive').checked = true;
+            document.getElementById('userPassword').required = true;
+            document.getElementById('userModal').classList.add('active');
+        }
+
+        async function submitUser(e) {
+            e.preventDefault();
+            const editId = document.getElementById('userEditId').value;
+            const data = {
+                full_name: document.getElementById('userFullName').value,
+                username: document.getElementById('userUsername').value,
+                email: document.getElementById('userEmail').value || undefined,
+                phone: document.getElementById('userPhone').value || undefined,
+                role: document.getElementById('userRole').value,
+                is_active: document.getElementById('userActive').checked,
+            };
+            const password = document.getElementById('userPassword').value;
+            if (password) data.password = password;
+
+            try {
+                if (editId) {
+                    await api(`/admin/users/${editId}`, { method: 'PUT', body: JSON.stringify(data) });
+                    showToast('Usuario actualizado', 'success');
+                } else {
+                    if (!password) { showToast('La contraseña es requerida', 'error'); return; }
+                    await api('/admin/users', { method: 'POST', body: JSON.stringify(data) });
+                    showToast('Usuario creado', 'success');
+                }
+                closeModal('userModal');
+                loadUsers();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function editUser(id) {
+            try {
+                const u = await api(`/admin/users/${id}`);
+                document.getElementById('userEditId').value = id;
+                document.getElementById('userFullName').value = u.full_name || '';
+                document.getElementById('userUsername').value = u.username || '';
+                document.getElementById('userEmail').value = u.email || '';
+                document.getElementById('userPhone').value = u.phone || '';
+                document.getElementById('userRole').value = u.role || 'reporter';
+                document.getElementById('userActive').checked = u.is_active;
+                document.getElementById('userPassword').required = false;
+                document.getElementById('userPassword').value = '';
+                document.getElementById('userModalTitle').textContent = 'Editar Usuario';
+                document.getElementById('userModal').classList.add('active');
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        async function deleteUser(id) {
+            if (!confirm('¿Eliminar este usuario?')) return;
+            try {
+                await api(`/admin/users/${id}`, { method: 'DELETE' });
+                showToast('Usuario eliminado', 'success');
+                loadUsers();
+            } catch (e) { showToast('Error: ' + e.message, 'error'); }
+        }
+
+        // ==================== PERMISSION HELPERS ====================
+        function canEdit(record) {
+            const role = state.user?.role;
+            if (!role) return false;
+            if (role === 'admin' || role === 'editor') return true;
+            return record.created_by === state.user?.id;
+        }
+
+        function canDelete(record) {
+            const role = state.user?.role;
+            if (!role) return false;
+            if (role === 'admin') return true;
+            if (role === 'editor') return record.created_by === state.user?.id;
+            return false;
+        }
+
+        // ==================== AI CHAT ====================
+        function toggleAIChat() {
+            const panel = document.getElementById('aiChatPanel');
+            const main = document.getElementById('mainContent');
+            const isOpen = panel.classList.toggle('open');
+            main.classList.toggle('chat-open', isOpen);
+            if (isOpen) {
+                document.getElementById('aiChatInput').focus();
+            }
+        }
+
+        async function sendAIChat() {
+            const input = document.getElementById('aiChatInput');
+            const msg = input.value.trim();
+            if (!msg) return;
+
+            const messages = document.getElementById('aiChatMessages');
+
+            const userDiv = document.createElement('div');
+            userDiv.className = 'user-message';
+            userDiv.innerHTML = `
+                <div class="user-avatar"><i class="fas fa-user"></i></div>
+                <div class="user-bubble">${escapeHtml(msg)}</div>
+            `;
+            messages.appendChild(userDiv);
+            input.value = '';
+
+            const typingDiv = document.createElement('div');
+            typingDiv.className = 'ai-message';
+            typingDiv.id = 'aiTyping';
+            typingDiv.innerHTML = `
+                <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                <div class="ai-bubble">
+                    <div class="typing-indicator">
+                        <span></span><span></span><span></span>
+                    </div>
+                </div>
+            `;
+            messages.appendChild(typingDiv);
+            messages.scrollTop = messages.scrollHeight;
+
+            try {
+                const res = await api('/ai/chat', {
+                    method: 'POST',
+                    body: JSON.stringify({ message: msg, context: 'chat' }),
+                });
+
+                const typing = document.getElementById('aiTyping');
+                if (typing) typing.remove();
+
+                const aiDiv = document.createElement('div');
+                aiDiv.className = 'ai-message';
+                aiDiv.innerHTML = `
+                    <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="ai-bubble">${renderMarkdown(res.reply || 'Sin respuesta')}</div>
+                `;
+                messages.appendChild(aiDiv);
+            } catch (e) {
+                const typing = document.getElementById('aiTyping');
+                if (typing) typing.remove();
+
+                const errDiv = document.createElement('div');
+                errDiv.className = 'ai-message';
+                errDiv.innerHTML = `
+                    <div class="ai-avatar"><i class="fas fa-robot"></i></div>
+                    <div class="ai-bubble" style="background:#fdecea;color:var(--danger);">
+                        <strong>Error:</strong> ${escapeHtml(e.message)}
+                    </div>
+                `;
+                messages.appendChild(errDiv);
+            }
+
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== MARKDOWN RENDERER ====================
+        function renderMarkdown(text) {
+            if (!text) return '';
+            // Escape HTML first to prevent XSS
+            let html = escapeHtml(text);
+            // Headers (h1-h4)
+            html = html.replace(/^#### (.+)$/gm, '<h4>$1</h4>');
+            html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+            // Bold
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            // Italic
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+            // Inline code
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+            // Links
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+            // Horizontal rules
+            html = html.replace(/^---$/gm, '<hr>');
+            // Blockquotes
+            html = html.replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>');
+            // Unordered lists
+            html = html.replace(/^[\*\-] (.+)$/gm, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>\n?)+/g, '<ul>$&</ul>');
+            // Ordered lists
+            html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+            html = html.replace(/(<li>.*<\/li>\n?)+/g, function(match) {
+                if (!match.includes('<ol>')) {
+                    return '<ol>' + match + '</ol>';
+                }
+                return match;
+            });
+            // Fix nested lists (remove duplicate wrapping)
+            html = html.replace(/<\/ul>\s*<ul>/g, '');
+            html = html.replace(/<\/ol>\s*<ol>/g, '');
+            // Paragraphs - wrap text not already in block elements
+            const blockElements = /^<(h[1-4]|ul|ol|li|blockquote|hr|pre|p)/;
+            const lines = html.split('\n');
+            let result = '';
+            let inParagraph = false;
+            for (let i = 0; i < lines.length; i++) {
+                const line = lines[i].trim();
+                if (!line) {
+                    if (inParagraph) { result += '</p>'; inParagraph = false; }
+                    continue;
+                }
+                if (blockElements.test(line)) {
+                    if (inParagraph) { result += '</p>'; inParagraph = false; }
+                    result += line;
+                } else {
+                    if (!inParagraph) { result += '<p>'; inParagraph = true; }
+                    else { result += ' '; }
+                    result += line;
+                }
+            }
+            if (inParagraph) result += '</p>';
+            // Line breaks
+            result = result.replace(/\n/g, '<br>');
+            return result;
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            if (state.token && state.user) {
+                enterApp();
+            } else {
+                document.getElementById('loginPage').style.display = 'flex';
+            }
+
+            document.querySelectorAll('.modal-overlay').forEach(el => {
+                el.addEventListener('click', (e) => {
+                    if (e.target === el) el.classList.remove('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>
